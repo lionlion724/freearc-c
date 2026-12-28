@@ -69,7 +69,7 @@ impl ClsPlugin for Magic2Plugin {
     }
 }
 
-freearc_cls::export_cls!(Magic2Plugin);
+export_cls!(Magic2Plugin);
 
 #[cfg(test)]
 mod tests {
