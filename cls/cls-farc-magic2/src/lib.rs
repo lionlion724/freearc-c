@@ -6,7 +6,7 @@
 
 use std::sync::OnceLock;
 
-use farc_core::{CodecRegistry, FarcError};
+use farc_core::{CodecDecoder, CodecRegistry, FarcError};
 
 #[path = "../../cls-precomp2/src/freearc_cls.rs"]
 pub mod freearc_cls;
