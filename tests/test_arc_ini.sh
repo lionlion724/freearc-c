@@ -626,6 +626,63 @@ EOF
 check "External compressor <stdin>/<stdout> piping and deferred --noarcext" test_external_stdio_and_noarcext_order
 
 # ------------------------------------------------------------------
+# Test: Explicit external-codec preference overrides a same-named CLS plugin
+# ------------------------------------------------------------------
+test_external_codec_precedence() {
+    local d="$T/external_precedence"
+    local bindir="$d/bin" out="$d/out"
+    mkdir -p "$bindir" "$out"
+    cp "$ARC" "$bindir/arc" || return 1
+    cp "$UNARC" "$bindir/unarc" || return 1
+
+    cat > "$d/mockcodec.c" <<'EOF'
+#include "cls.h"
+int ClsMain(int operation, CLS_CALLBACK callback, void *instance) {
+    switch (operation) {
+    case CLS_INIT:
+        callback(instance, CLS_ID, (void *)"mockcodec", 0);
+        callback(instance, CLS_VERSION, (void *)"1.0", 0);
+        callback(instance, CLS_THREAD_SAFE, NULL, 1);
+        return CLS_OK;
+    case CLS_DONE:
+    case CLS_FLUSH:
+    case CLS_PREPARE_METHOD:
+        return CLS_OK;
+    case CLS_COMPRESS:
+    case CLS_DECOMPRESS:
+        return CLS_ERROR_GENERAL;
+    default:
+        return CLS_ERROR_NOT_IMPLEMENTED;
+    }
+}
+EOF
+    "${CC:-cc}" -shared -fPIC -O2 -I"$ROOT_DIR/src/Compression/_CLS" \
+        "$d/mockcodec.c" -o "$bindir/cls-mockcodec.so" || return 1
+
+    cat > "$d/arc.ini" <<'EOF'
+[External compressor:mockcodec]
+header = 0
+packcmd   = cat <stdin> <stdout>
+unpackcmd = cat <stdin> <stdout>
+EOF
+
+    # Without an override, the discovered CLS plugin wins and intentionally fails.
+    if "$bindir/arc" a "-cfg=$d/arc.ini" -mmockcodec "$d/should_fail.arc" \
+        -dp"$T/corpus" hello.txt >/dev/null 2>&1; then
+        return 1
+    fi
+
+    # The equals and separate-value forms route to the external CLI codec.
+    "$bindir/arc" a "--external-codecs=mockcodec" "-cfg=$d/arc.ini" \
+        -mmockcodec "$d/mockcodec.arc" -dp"$T/corpus" hello.txt >/dev/null 2>&1 || return 1
+    "$bindir/unarc" x --external-codecs mockcodec "-cfg=$d/arc.ini" \
+        -dp"$out" "$d/mockcodec.arc" >/dev/null 2>&1 || return 1
+    diff -q "$T/corpus/hello.txt" "$out/hello.txt" >/dev/null 2>&1 || return 1
+    return 0
+}
+check "--external-codecs prefers named external decoders over same-named CLS plugins" test_external_codec_precedence
+
+# ------------------------------------------------------------------
 # Summary
 # ------------------------------------------------------------------
 echo ""

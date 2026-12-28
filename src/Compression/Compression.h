@@ -241,6 +241,7 @@ extern int nobitexact_speed_mode;
 
 // Built-in SREP runtime controls (defined in Compression/SREP/C_SREP.cpp)
 void   SetSrepExternalMode        (int enable);
+void   SetExternalCodecList       (const char *names); // comma/semicolon-separated codec names
 int    GetSrepExternalMode        (void);
 void   SetSrepRuntimeDecompLimit  (uint64 limit);
 uint64 GetSrepRuntimeDecompLimit  (void);

@@ -1,4 +1,7 @@
 #include "Compression.h"
+
+#include <cctype>
+#include <string>
 #include "MultiThreading.h"
 #include "LZMA/Windows/Synchronization.cpp"
 #include "CLS/C_CLS.h"
@@ -949,6 +952,51 @@ int AddExternalCompressionMethod (CM_PARSER2 parser, void *data)
   return 0;
 }
 
+/*
+ * Names in --external-codecs explicitly prefer the matching [External compressor]
+ * over a same-named native CLS plugin (and over built-in SREP). This is needed
+ * when an archive's codec identifier is shared by a newer, wire-incompatible
+ * native plugin and a legacy external decoder.
+ *
+ * The list is set by COMMAND::Prepare() before archive worker threads start.
+ */
+static std::string g_external_codec_names;
+
+void SetExternalCodecList(const char *names)
+{
+  g_external_codec_names = names ? names : "";
+}
+
+static bool external_codec_requested(const char *method_name)
+{
+  if (!method_name || !*method_name || g_external_codec_names.empty())
+    return false;
+
+  const size_t method_len = strlen(method_name);
+  const char *p = g_external_codec_names.c_str();
+  while (*p) {
+    while (*p == ',' || *p == ';' || isspace((unsigned char)*p))
+      ++p;
+    const char *start = p;
+    while (*p && *p != ',' && *p != ';')
+      ++p;
+    const char *end = p;
+    while (end > start && isspace((unsigned char)end[-1]))
+      --end;
+    if ((size_t)(end - start) == method_len &&
+        strncasecmp(start, method_name, method_len) == 0)
+      return true;
+  }
+  return false;
+}
+
+static bool prefer_external_method(const char *method_name)
+{
+  return (GetSrepExternalMode() && method_name &&
+          strcasecmp(method_name, "srep") == 0) ||
+         external_codec_requested(method_name);
+}
+
 
 // ��������������� ������ ������ COMPRESSION_METHOD, ����������� �����, �������� � ���� ������ `method`
 #ifndef FREEARC_DECOMPRESS_ONLY
@@ -1002,8 +1050,10 @@ static COMPRESSION_METHOD *ParseCompressionMethodEx (char* method, bool allow_in
   strncopy (local_method, method, sizeof (local_method));
   split (local_method, COMPRESSION_METHOD_PARAMETERS_DELIMITER, parameters, MAX_PARAMETERS);
 
-  // Built-in SREP encoder/decoder takes priority over [External compressor:srep] unless --external-srep is requested.
-  if (allow_internal_srep && parameters[0] && strcasecmp (parameters[0], "srep") == 0) {
+  const bool force_external = prefer_external_method(parameters[0]);
+
+  // Built-in SREP normally wins, unless --external-srep or --external-codecs=srep is requested.
+  if (!force_external && allow_internal_srep && parameters[0] && strcasecmp (parameters[0], "srep") == 0) {
 #ifndef FREEARC_DECOMPRESS_ONLY
      if (inherit_srep_ext) {
        char *merged[MAX_PARAMETERS];
@@ -1033,10 +1083,10 @@ static COMPRESSION_METHOD *ParseCompressionMethodEx (char* method, bool allow_in
      if (m)  return m;
   }
 
-  if (COMPRESSION_METHOD *m = parse_CLS_dispatch (parameters)) {
-     if (!(GetSrepExternalMode() && parameters[0] && strcasecmp (parameters[0], "srep") == 0))
-       return m;
-     delete m;
+  // An explicitly selected external codec must bypass a same-named CLS plugin.
+  if (!force_external) {
+    if (COMPRESSION_METHOD *m = parse_CLS_dispatch (parameters))
+      return m;
   }
 
   iterate_var (i, cmExternalCount)  {
@@ -1044,7 +1094,7 @@ static COMPRESSION_METHOD *ParseCompressionMethodEx (char* method, bool allow_in
      if (m)  return m;
   }
   iterate_var (i, cmCount)  {
-     if (GetSrepExternalMode() && parameters[0] && strcasecmp (parameters[0], "srep") == 0 &&
+     if (force_external && parameters[0] && strcasecmp (parameters[0], "srep") == 0 &&
          cmTable[i].parser == parse_SREP)
        continue;
      COMPRESSION_METHOD *m = (*cmTable[i].parser) (parameters);

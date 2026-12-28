@@ -320,6 +320,7 @@ public:
   BOOL noarcext;        // --noarcext
   BOOL nooptions;       // --
   BOOL external_srep;   // --external-srep
+  std::string external_codecs; // --external-codecs=NAME[,NAME...]
   char *password;       // -p / -hp
   std::string keyfile_path; // -kf / --keyfile / -okf / --OldKeyfile
   std::string combined_password_bytes; // password + raw binary keyfile bytes
@@ -541,6 +542,7 @@ COMMAND::COMMAND (int argc, char *argv[])
   yes = FALSE;
   no  = FALSE;
   external_srep = FALSE;
+  external_codecs.clear();
   silent = 0;
   password = NULL;
   has_keyfile = false;
@@ -687,6 +689,16 @@ COMMAND::COMMAND (int argc, char *argv[])
         else if (strequ(argv[0],"-s0"))      silent = 0;
         else if (strequ(argv[0],"-s2"))      silent = 2;
         else if (strcasecmp(argv[0],"--external-srep")==0) external_srep=TRUE;
+        else if (strncasecmp(argv[0],"--external-codecs=",18)==0) external_codecs=argv[0]+18;
+        else if (strcasecmp(argv[0],"--external-codecs")==0) {
+          if (argv[1] && argv[1][0] != '-') external_codecs=*++argv;
+          else ok=FALSE;
+        }
+        else if (strncasecmp(argv[0],"--external-codecs=",18)==0) external_codecs=argv[0]+18;
+        else if (strcasecmp(argv[0],"--external-codecs")==0) {
+          if (argv[1] && argv[1][0] != '-') external_codecs=*++argv;
+          else ok=FALSE;
+        }
 #ifdef FREEARC_INSTALLER
         else if (strequ(argv[0],"--keep-temp")) keep_temp = TRUE;
         else if (strequ(argv[0],"--temp"))      force_temp = TRUE;
@@ -778,6 +790,7 @@ COMMAND::COMMAND (int argc, char *argv[])
 #ifndef FREEARC_SFX_MINI
          "  --verify-checksum      - verify .md5 / .sha256 sidecar checksum\n"
          "  --external-srep        - force external SREP instead of built-in decoder\n"
+         "  --external-codecs=LIST - prefer [External compressor] for named codecs\n"
 #endif
 #ifdef FREEARC_INSTALLER
          "  --run={Cmd}          - override post-extraction installer command\n"
@@ -1029,6 +1042,7 @@ COMMAND::COMMAND (int argc, char *argv[])
          "  --print-config - display definitions of compression methods\n"
          "  --version   - display version and codename and exit\n"
          "  --external-srep - use external srep from arc.ini instead of built-in decoder\n"
+         "  --external-codecs=LIST - prefer [External compressor] for named codecs\n"
          "  --verify-checksum - require & verify .sha256/.md5 sidecar before unpack/test\n"
          "  --verify-sha256   - require & verify .sha256 sidecar before unpack/test\n"
          "  --verify-md5      - require & verify .md5 sidecar before unpack/test\n"
@@ -1093,6 +1107,7 @@ void COMMAND::Prepare()
     SetArchivePassword (password);
   }
   SetSrepExternalMode (external_srep ? 1 : 0);
+  SetExternalCodecList (external_codecs.c_str());
   SetSrepRuntimeDecompLimit (limit_decomp_mem);
   SetEncryptionRuntimeDecompLimit (limit_decomp_mem);
 #ifndef FREEARC_SFX
