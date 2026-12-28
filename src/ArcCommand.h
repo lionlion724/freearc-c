@@ -694,11 +694,6 @@ COMMAND::COMMAND (int argc, char *argv[])
           if (argv[1] && argv[1][0] != '-') external_codecs=*++argv;
           else ok=FALSE;
         }
-        else if (strncasecmp(argv[0],"--external-codecs=",18)==0) external_codecs=argv[0]+18;
-        else if (strcasecmp(argv[0],"--external-codecs")==0) {
-          if (argv[1] && argv[1][0] != '-') external_codecs=*++argv;
-          else ok=FALSE;
-        }
 #ifdef FREEARC_INSTALLER
         else if (strequ(argv[0],"--keep-temp")) keep_temp = TRUE;
         else if (strequ(argv[0],"--temp"))      force_temp = TRUE;
@@ -888,6 +883,11 @@ COMMAND::COMMAND (int argc, char *argv[])
         else if (start_with(argv[0],"-i") && argv[0][2]) add_include(argv[0]+2);
         else if (strequ(argv[0],"--"))       nooptions=TRUE;
         else if (strcasecmp(argv[0],"--external-srep")==0) external_srep=TRUE;
+        else if (strncasecmp(argv[0],"--external-codecs=",18)==0) external_codecs=argv[0]+18;
+        else if (strcasecmp(argv[0],"--external-codecs")==0) {
+          if (argv[1] && argv[1][0] != '-') external_codecs=*++argv;
+          else ok=FALSE;
+        }
 #ifndef FREEARC_SFX
         else if (parse_verify_checksum_flag(argv[0], verify_checksum_mode)) {}
         else if (strncasecmp(argv[0], "--crc-poly=", 11) == 0 ||
