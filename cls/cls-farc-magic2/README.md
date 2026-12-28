@@ -17,8 +17,8 @@ make -C cls farc-magic2-arm64
 cp cls/build/linux-arm64/cls-magic2.so build/linux-arm64/
 ```
 
-The Rust build downloads the pinned `farc-core` source and compiles it for the
-host AArch64 system. Rust and Cargo must already be installed.
+The Rust build downloads the published `farc-core` 1.3.0 crate and compiles it
+for the host AArch64 system. Rust 1.85+ and Cargo must already be installed.
 
 To reduce LOLZ's parallel chunk workers on a memory-constrained device, set
 `FARC_LOLZ_THREADS` before starting `unarc` (the upstream decoder defaults

@@ -11,7 +11,7 @@ name = "cls_magic2"
 crate-type = ["cdylib"]
 
 [dependencies]
-farc-core = { git = "https://github.com/Enn3Developer/farc.git", rev = "3ab222bc15e76434c08d64413d7edbf4e957ebc1" }
+farc-core = "=1.3.0"
 
 [profile.release]
 opt-level = 3
