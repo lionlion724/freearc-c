@@ -1,0 +1,21 @@
+[package]
+name = "cls-farc-magic2"
+version = "0.1.0"
+edition = "2021"
+license = "GPL-2.0-only"
+publish = false
+description = "FreeArc-c ARM64 CLS adapter for the native Rust LOLZ/Magic2 decoder"
+
+[lib]
+name = "cls_magic2"
+crate-type = ["cdylib"]
+
+[dependencies]
+farc-core = { git = "https://github.com/Enn3Developer/farc.git", rev = "3ab222bc15e76434c08d64413d7edbf4e957ebc1" }
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+strip = "symbols"
+codegen-units = 1
+panic = "unwind"

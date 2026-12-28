@@ -453,7 +453,7 @@ LIB_FLAGS_O3_CPP = -O3 -std=c++11 -fno-rtti -w
 RUST_CLS_PLUGINS   ?= precomp2 pco orz
 PASCAL_CLS_PLUGINS ?= paia ppa tovyct
 
-.PHONY: all linux win64 arm64 all-platforms rust rust-linux rust-win64 rust-arm64 pascal pascal-linux pascal-win64 pascal-arm64 optional precomp2 precomp2-linux precomp2-win64 precomp2-arm64 pco pco-linux pco-win64 pco-arm64 orz orz-linux orz-win64 orz-arm64 paia paia-linux paia-win64 paia-arm64 ppa ppa-linux ppa-win64 ppa-arm64 tovyct tovyct-linux tovyct-win64 tovyct-arm64 clean
+.PHONY: all linux win64 arm64 all-platforms rust rust-linux rust-win64 rust-arm64 pascal pascal-linux pascal-win64 pascal-arm64 optional precomp2 precomp2-linux precomp2-win64 precomp2-arm64 pco pco-linux pco-win64 pco-arm64 orz orz-linux orz-win64 orz-arm64 paia paia-linux paia-win64 paia-arm64 ppa ppa-linux ppa-win64 ppa-arm64 tovyct tovyct-linux tovyct-win64 tovyct-arm64 farc-magic2 farc-magic2-linux farc-magic2-arm64 clean
 
 all: linux
 
@@ -1934,6 +1934,16 @@ orz-arm64:
 orz: orz-linux
 	@if command -v $(CC_WIN64) >/dev/null 2>&1; then $(MAKE) orz-win64; else echo "Note: $(CC_WIN64) not found; skipping Win64 cls-orz"; fi
 	@if command -v $(CC_ARM64) >/dev/null 2>&1; then $(MAKE) orz-arm64; else echo "Note: $(CC_ARM64) not found; skipping ARM64 cls-orz"; fi
+
+# Optional native Rust Magic2/LOLZ CLS plugin (Linux x86_64 and native ARM64).
+# Kept outside all-platforms because it fetches the pinned farc-core Rust dependency.
+farc-magic2-linux:
+	$(MAKE) -C cls-farc-magic2 linux
+
+farc-magic2-arm64:
+	$(MAKE) -C cls-farc-magic2 arm64
+
+farc-magic2: farc-magic2-linux
 
 # Optional Free Pascal CLS plugin (requires fpc 3.2.2; cross-RTL expected under ~/.local/fpc; kept outside all-platforms)
 paia-linux:
