@@ -32,8 +32,13 @@ FARC_LOLZ_THREADS=2 ./build/linux-arm64/unarc x \
 
 The plugin currently covers the upstream `magic2` / LOLZ v22c4b decoder modes.
 The upstream decoder still returns unsupported for some legacy modes
-(`cm`, `ldmf`, and nonzero `rolz` modes). The plugin does not yet translate
-FreeArc's `-ld` memory limit into a hard cap for the Rust decoder.
+(`cm`, `ldmf`, and nonzero `rolz` modes).
+
+FreeArc-c serializes calls to this plugin so separate blocks do not each start
+an independent LOLZ worker pool at the same time. The decoder itself can still
+use multiple workers inside one call; set `FARC_LOLZ_THREADS=1` or `2` to
+control that pool on a memory-constrained device. FreeArc's `-ld` memory
+limit is not currently translated into a hard cap for this Rust decoder.
 
 **This plugin does not implement `doodle5k` or Oodle.** A method chain that
 contains both `doodle5k` and `magic2` will still require a separate decoder

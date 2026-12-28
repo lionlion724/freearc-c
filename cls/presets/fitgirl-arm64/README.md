@@ -19,7 +19,7 @@ make -C cls farc-magic2-arm64
 cp cls/build/linux-arm64/cls-magic2.so build/linux-arm64/
 ```
 
-The Magic2 plugin uses the upstream `FARC_LOLZ_THREADS` environment variable to limit its internal chunk workers. For example, set `FARC_LOLZ_THREADS=2` for a lower-memory run. This does not yet make FreeArc-c's `-ld` limit a hard cap for the Rust decoder.
+The Magic2 plugin serializes separate block invocations to avoid concurrent large worker pools. It uses the upstream `FARC_LOLZ_THREADS` environment variable to limit workers inside one decoder call; set `FARC_LOLZ_THREADS=1` or `2` for a lower-memory run. This does not make FreeArc-c's `-ld` limit a hard cap for the Rust decoder.
 
 Install `cls-xtool.so` beside `arc` / `unarc` for archives using the XTPK-compatible XTool port, and install any external AArch64 CLI tools beside the binaries or on PATH.
 

@@ -39,7 +39,7 @@ struct Magic2Plugin;
 impl ClsPlugin for Magic2Plugin {
     const ID: &'static str = "farc.magic2.rust";
     const VERSION: &'static str = "0.1.0";
-    const THREAD_SAFE: bool = true;
+    const THREAD_SAFE: bool = false;
     const STREAM_MODE: std::ffi::c_int =
         freearc_cls::CLS_MODE_STREAMING
         | freearc_cls::CLS_MODE_WHOLE_FILE
